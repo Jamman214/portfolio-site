@@ -33,9 +33,16 @@
   .toggle:hover { color: var(--fg); }
   /* the prompt doubles as the link to my hub: hovering extends the path to ~/personal */
   .home { justify-self: start; white-space: nowrap; color: var(--dim); text-decoration: none; transition: color .3s ease; }
-  .home .sub { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: max-width .35s ease; }
-  .home:hover, .home:focus-visible { color: var(--fg); }
-  .home:hover .sub, .home:focus-visible .sub { max-width: 9ch; }
+  /* hiding: fade the text out first, then close the gap; showing: both together */
+  .home .sub { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: opacity .5s ease, max-width .4s ease .35s; }
+  .home.armed .sub { transition: max-width .35s ease, opacity .35s ease; }
+  .home.armed { color: var(--fg); }
+  .home.armed .sub { max-width: 9ch; opacity: 1; } /* .armed: first tap on a touch screen, cleared after 1s */
+  @media (hover: hover) { /* only real hover devices; on phones hover and focus "stick" after a tap */
+    .home:hover, .home:focus-visible { color: var(--fg); }
+    .home:hover .sub, .home:focus-visible .sub { max-width: 9ch; opacity: 1; transition: max-width .35s ease, opacity .35s ease; }
+  }
+  @media (hover: none) { :focus-visible { outline: none; } } /* no green ring left behind after a tap */
   /* added for a moment on theme switch so every colour fades together instead of snapping */
   .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
     transition: background-color .45s ease, border-color .45s ease, color .45s ease !important; }
@@ -79,7 +86,7 @@
   .cards { display: grid; gap: 1.25rem; }
   .card { border: 1px solid var(--line); background: var(--panel); padding: 1.25rem 1.5rem 1.4rem;
           transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, border-color .2s; }
-  .card:hover { border-color: var(--accent); }
+  @media (hover: hover) { .card:hover { border-color: var(--accent); } } /* a tap would leave it stuck green on phones */
   .card header { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .35rem; }
   .card header a { font: .85rem var(--mono); }
   .card > p { color: var(--dim); margin: 0 0 .9rem; }
@@ -103,11 +110,11 @@
   @media (max-width: 720px) {
     .bar nav { display: none; }
     .hero { grid-template-columns: 1fr; grid-template-rows: auto; padding-top: 2rem; gap: 2rem; }
-    .win { max-width: 14rem; }
-    .avatar { height: 13rem; }
+    .win { max-width: 11rem; }
+    .avatar { height: 10rem; }
     .row, .ls { grid-template-columns: 1fr; gap: .25rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .card, .toggle, .home, .home .sub { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .card, .toggle, .home { transition: none; } .home .sub { transition: opacity .5s ease, max-width 0s .5s; } .home.armed .sub, .home:hover .sub, .home:focus-visible .sub { transition: opacity .35s ease; } }
 </style>
 </head>
 <body>

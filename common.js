@@ -1,5 +1,13 @@
 // Theme toggle, the 3D avatar and its reactions, and the card tilt.
 const root = document.documentElement;
+
+// Always open on the intro: forget a leftover #section in the address and the browser's
+// remembered scroll position. 'instant' skips the page's smooth scrolling.
+history.scrollRestoration = 'manual';
+if (location.hash) {
+  history.replaceState(null, '', location.pathname + location.search);
+  scrollTo({ top: 0, behavior: 'instant' });
+}
 const toggle = document.querySelector('[data-theme-toggle]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,7 +41,9 @@ toggle.addEventListener('click', () => {
 });
 
 function wire() {
-  document.querySelector('[data-poke]')?.addEventListener('click', () => avatar.hop(true));
+  // touch screens: he looks wherever you tap
+  addEventListener('pointerdown', (e) => avatar.lookAt(e.clientX, e.clientY), { passive: true });
+  document.querySelector('[data-poke]')?.addEventListener('click', () => avatar.hop(true, true));
   addEventListener('pointermove', (e) => avatar.lookAt(e.clientX, e.clientY), { passive: true });
   // keyboard users: the figure looks at whatever has focus
   document.addEventListener('focusin', (e) => {
@@ -60,3 +70,17 @@ if (!calm) {
     });
   });
 }
+
+// On touch screens the prompt takes two taps: the first reveals ~/personal, a second within
+// 1s follows the link, otherwise the path fades away again. Mouse and keyboard work as normal.
+const home = document.querySelector('.home');
+let lastPointer = 'mouse', disarm = 0;
+home?.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
+home?.addEventListener('click', (e) => {
+  const touch = lastPointer === 'touch' || matchMedia('(hover: none)').matches; // some browsers misreport taps
+  if (!touch || home.classList.contains('armed')) return;
+  e.preventDefault();
+  home.classList.add('armed');
+  clearTimeout(disarm);
+  disarm = setTimeout(() => home.classList.remove('armed'), 1000);
+});

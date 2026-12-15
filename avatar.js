@@ -124,7 +124,7 @@ export function mountAvatar(el, src) {
   resize();
   frame();
 
-  el.addEventListener('click', () => api.hop(true));
+  el.addEventListener('click', () => api.hop(true, true));
 
   const api = {
     // point the head at a screen position (client coords)
@@ -134,7 +134,12 @@ export function mountAvatar(el, src) {
       pitch = clamp(((y - (r.top + r.height * 0.3)) / innerHeight) * 1.6, 0.55);
       lastInput = clock.elapsedTime;
     },
-    hop(withSpin = false) { if (!calm && hopAt < 0) { hopAt = clock.elapsedTime; spin = withSpin; } },
+    // asked = the visitor tapped for it, so it plays even with reduced motion (just without the spin)
+    hop(withSpin = false, asked = false) {
+      if ((calm && !asked) || hopAt >= 0) return;
+      hopAt = clock.elapsedTime;
+      spin = withSpin && !calm;
+    },
     wave() { if (!calm && waveAt < 0) waveAt = clock.elapsedTime; },
   };
   return api;
