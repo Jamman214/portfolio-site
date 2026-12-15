@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Josh Turner</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<meta name="description" content="Josh Turner: MEng Computer Science at Warwick. Tools, languages and systems.">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --mono: 'IBM Plex Mono', ui-monospace, monospace; --sans: 'IBM Plex Sans', system-ui, sans-serif; }
+  [data-theme=dark]  { --bg: #0a0c0a; --panel: #0f130e; --fg: #d4e6cf; --dim: #849a80; --line: #223020; --rule: #46593f; --accent: #66fa4a; color-scheme: dark; }
+  [data-theme=light] { --bg: #f1f0e8; --panel: #e7e7dc; --fg: #17211a; --dim: #56644f; --line: #cfd1c2; --rule: #9fa48f; --accent: #1d7410; color-scheme: light; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  code { font: .92em var(--mono); }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  .bar { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; /* nav sits dead centre */
+         padding: .6rem clamp(1rem, 4vw, 2.5rem); background: var(--bg); border-bottom: 1px solid var(--line);
+         font: 500 .85rem var(--mono); color: var(--dim); }
+  .bar nav { display: flex; gap: 1.25rem; }
+  .bar nav a { color: var(--dim); text-decoration: none; }
+  .bar nav a:hover { color: var(--fg); }
+  .bar .toggle { grid-column: 3; justify-self: end; }
+  .toggle { font: inherit; color: var(--dim); background: none; border: 0; padding: .3rem 0; cursor: pointer; transition: color .3s ease; }
+  .toggle:hover { color: var(--fg); }
+  /* the prompt doubles as the link to my hub: hovering extends the path to ~/personal */
+  .home { justify-self: start; white-space: nowrap; color: var(--dim); text-decoration: none; transition: color .3s ease; }
+  .home .sub { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: max-width .35s ease; }
+  .home:hover, .home:focus-visible { color: var(--fg); }
+  .home:hover .sub, .home:focus-visible .sub { max-width: 9ch; }
+  /* added for a moment on theme switch so every colour fades together instead of snapping */
+  .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
+    transition: background-color .45s ease, border-color .45s ease, color .45s ease !important; }
+
+  main { max-width: 62rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 4rem; }
+
+  /* the intro fills the first screen on its own; the rest is one link (or a scroll) away */
+  .hero { display: grid; grid-template-columns: 1fr 15rem; grid-template-rows: 1fr auto; gap: 3rem; align-items: center;
+          min-height: calc(100svh - 2.7rem); padding: 3rem 0 2.5rem; border-bottom: 1px solid var(--rule); }
+  .more { grid-column: 1 / -1; justify-self: start; font: .85rem var(--mono); color: var(--dim); text-decoration: none; transition: color .3s ease; }
+  .more:hover { color: var(--fg); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .prompt { font: .9rem var(--mono); color: var(--dim); margin: 0 0 .5rem; }
+  .prompt b { color: var(--accent); font-weight: 500; }
+  h1 { font: 700 clamp(2.6rem, 7vw, 4.6rem)/1 var(--mono); letter-spacing: -.03em; margin: 0 0 1.5rem; }
+  .lede { max-width: 36rem; font-size: 1.15rem; margin: 0 0 1.25rem; }
+  .status { font: .85rem var(--mono); color: var(--dim); margin: 0; }
+  .status::before { content: '●'; color: var(--accent); margin-right: .5rem; }
+
+  .win { margin: 0; border: 1px solid var(--line); background: var(--panel); }
+  .win figcaption { display: flex; justify-content: space-between; font: .72rem var(--mono); color: var(--dim); padding: .35rem .6rem; border-bottom: 1px solid var(--line); }
+  .poke { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; transition: color .3s ease; }
+  .poke:hover { color: var(--fg); }
+  .avatar { height: 17rem; cursor: pointer; }
+  .avatar canvas { display: block; width: 100%; height: 100%; }
+
+  section { padding: 3rem 0 1rem; scroll-margin-top: 2.7rem; } /* land below the sticky bar */
+  h2 { font: 500 .9rem var(--mono); color: var(--dim); margin: 0 0 1.75rem; display: flex; gap: 1rem; align-items: center; }
+  h2::after { content: ''; flex: 1; border-top: 1px dashed var(--rule); }
+  h2 span { color: var(--accent); }
+  h3 { font: 500 1.05rem/1.35 var(--mono); margin: 0; }
+
+  .row { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1.5rem; padding-bottom: 2rem; }
+  .when { font: .85rem/1.9 var(--mono); color: var(--dim); }
+  .org { color: var(--dim); margin: .15rem 0 .75rem; }
+  .org strong { color: var(--accent); font-weight: 500; }
+  ul { margin: 0; padding-left: 1.1rem; }
+  li { margin-bottom: .4rem; }
+  li::marker { content: '> '; color: var(--dim); font-family: var(--mono); }
+
+  .cards { display: grid; gap: 1.25rem; }
+  .card { border: 1px solid var(--line); background: var(--panel); padding: 1.25rem 1.5rem 1.4rem;
+          transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, border-color .2s; }
+  .card:hover { border-color: var(--accent); }
+  .card header { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .35rem; }
+  .card header a { font: .85rem var(--mono); }
+  .card > p { color: var(--dim); margin: 0 0 .9rem; }
+  .stack { font: .8rem var(--mono); color: var(--dim); margin: 1rem 0 0; }
+  .stack b { color: var(--fg); font-weight: 500; }
+  .badge { font: .75rem var(--mono); color: var(--bg); background: var(--accent); padding: .1rem .45rem; margin-left: .5rem; vertical-align: .1em; }
+
+  .ls { font: .95rem/2 var(--mono); display: grid; grid-template-columns: 9.5rem 1fr; gap: 0 1.5rem; margin: 0; }
+  .ls dt { color: var(--dim); }
+  .ls dd { margin: 0; }
+
+  .contact { font: 1rem/2.2 var(--mono); list-style: none; padding: 0; }
+  .contact li::marker { content: none; }
+  .contact span { color: var(--dim); display: inline-block; width: 6.5rem; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; font: .8rem var(--mono); color: var(--dim); border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 3rem; }
+  footer a { color: var(--dim); text-decoration: none; transition: color .3s ease; }
+  footer a:hover { color: var(--fg); }
+  .icon { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+
+  @media (max-width: 720px) {
+    .bar nav { display: none; }
+    .hero { grid-template-columns: 1fr; grid-template-rows: auto; padding-top: 2rem; gap: 2rem; }
+    .win { max-width: 14rem; }
+    .avatar { height: 13rem; }
+    .row, .ls { grid-template-columns: 1fr; gap: .25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card, .toggle, .home, .home .sub { transition: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="https://hub.joshgt.dev" aria-label="joshgt:~/personal, my personal hub">joshgt:~<span class="sub" aria-hidden="true">/personal</span></a>
+  <nav aria-label="Sections"><a href="#work">work</a><a href="#projects">projects</a><a href="#education">education</a><a href="#skills">skills</a><a href="#contact">contact</a></nav>
+  <button class="toggle" data-theme-toggle aria-label="Dark mode">theme: <span data-theme-label>dark</span></button>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <p class="prompt"><b>$</b> whoami</p>
+      <h1>Josh Turner</h1>
+      <p class="lede">MEng Computer Science at Warwick.</p>
+      <p class="status">Incoming Graduate Engineer at MathWorks (Sept 2027)</p>
+    </div>
+    <figure class="win">
+      <figcaption><span>skin.png</span><button class="poke" data-poke>click me</button></figcaption>
+      <div class="avatar" data-avatar role="img" aria-label="3D blocky avatar that follows your cursor"></div>
+    </figure>
+    <a class="more" href="#work">cd ~/work <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <section id="work">
+    <h2><span>~/</span>work</h2>
+    <div class="row">
+      <div class="when">summer 2026</div>
+      <div>
+        <h3>Engineering Development Group intern</h3>
+        <p class="org">MathWorks · <strong>graduate return offer</strong></p>
+        <ul>
+          <li>Built a tool that lets teams run their existing tests against realistic network-storage latency and bandwidth, so remote-storage bugs show up before release.</li>
+          <li>An in-memory FUSE filesystem in C++ with configurable limits, hooked in through a MATLAB test plugin that quietly redirects temporary file I/O. No test changes needed.</li>
+          <li>Validated it by reproducing a known slow <code>git clone</code> on network storage.</li>
+          <li>Ran it end to end: requirements from downstream teams, design, build, handover. Presented to managers of 5 teams; 2 are discussing adoption.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <div class="when">summers 2024, 2025</div>
+      <div>
+        <h3>Financial Planning &amp; Analysis intern</h3>
+        <p class="org">IFS (Industrial and Financial Systems)</p>
+        <ul>
+          <li>Built categorisation, translation and glossary systems in Power BI covering 5000+ transaction types across 25 countries, so any payment reads in plain English with the tax it relates to.</li>
+          <li>Cleared an 8-month payroll to general-ledger reconciliation backlog for 30+ international entities.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2><span>~/</span>projects</h2>
+    <div class="cards">
+      <article class="card" data-tilt>
+        <header><h3>D&amp;D combat manager with visual scripting</h3><a href="#">demo ↗</a><!-- TODO: demo link --></header>
+        <p>A Flutter app where players build their own combat abilities from blocks instead of code.</p>
+        <ul>
+          <li>Typed DSL, stored directly as an AST. Its checker handles generics, kinds and function variance, so a broken ability is rejected before it runs.</li>
+          <li>Block editor (12 blocks so far) that compiles to the AST; each new block is a self-contained definition.</li>
+          <li>Combat modelled as events whose handlers can change dice rolls mid-resolution, with immutable environments keeping nested dispatches safe. 346 tests.</li>
+        </ul>
+        <p class="stack"><b>stack:</b> flutter, dart</p>
+      </article>
+      <article class="card" data-tilt>
+        <header><h3>IoT oven controller</h3><a href="#">source ↗</a><!-- TODO: repo link --></header>
+        <p>Remote monitoring and presets for an AGA oven, running on a Raspberry Pi.</p>
+        <ul>
+          <li>React/TypeScript front end and a Flask API over SQLite; a Python process drives temperature through GPIO and syncs via the shared database.</li>
+          <li>Dockerised behind Nginx, reachable remotely over PiVPN.</li>
+        </ul>
+        <p class="stack"><b>stack:</b> react, typescript, flask, sqlite, docker, nginx</p>
+      </article>
+      <article class="card" data-tilt>
+        <header><h3>CharacterCompass <span class="badge">hackathon winner</span></h3><a href="#">devpost ↗</a><!-- TODO: devpost link --></header>
+        <p>Warwick Hackathon 2025, Incident.io "Adaptable Agents" track. Builds character profiles from a story and lets you chat to them.</p>
+        <ul>
+          <li>FastAPI + LangChain RAG pipeline (FAISS, GPT-4o) producing schema-validated profiles grounded only in retrieved passages.</li>
+          <li>Story chunks are hash-diffed, so an edit re-embeds only what changed and regenerates only the affected characters.</li>
+        </ul>
+        <p class="stack"><b>stack:</b> python, fastapi, langchain, flutter</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="education">
+    <h2><span>~/</span>education</h2>
+    <div class="row">
+      <div class="when">2023 – 2027</div>
+      <div><h3>MEng Computer Science, University of Warwick</h3><p class="org">69.4% weighted average so far, on track for a First.</p></div>
+    </div>
+    <div class="row">
+      <div class="when">2021 – 2023</div>
+      <div><h3>A-Levels, Royal Grammar School High Wycombe</h3><p class="org">A*A*AAA: Maths, Further Maths, Physics, Computer Science, EPQ.</p></div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2><span>~/</span>skills</h2>
+    <dl class="ls">
+      <dt>languages</dt><dd>python c++ c java dart typescript javascript matlab sql</dd>
+      <dt>frameworks</dt><dd>flutter react flask langchain</dd>
+      <dt>tools</dt><dd>git docker nginx sqlite fuse power-bi raspberry-pi</dd>
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2><span>~/</span>contact</h2>
+    <ul class="contact">
+      <li><span>email</span><a href="mailto:contact@joshgt.dev" data-wave>contact@joshgt.dev</a></li>
+      <li><span>github</span><a href="https://github.com/Jamman214" data-wave>Jamman214</a></li>
+      <li><span>linkedin</span><a href="https://www.linkedin.com/in/josh-turner-206556265/" data-wave>josh-turner</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>© 2026 Josh Turner</span>
+    <a href="josh_turner_cv.pdf" download><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg> CV</a>
+    <a href="#top">↑ top</a>
+  </footer>
+</main>
+<script type="module" src="common.js"></script>
+</body>
+</html>
