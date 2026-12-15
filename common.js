@@ -1,13 +1,5 @@
 // Theme toggle, the 3D avatar and its reactions, and the card tilt.
 const root = document.documentElement;
-
-// Always open on the intro: forget a leftover #section in the address and the browser's
-// remembered scroll position. 'instant' skips the page's smooth scrolling.
-history.scrollRestoration = 'manual';
-if (location.hash) {
-  history.replaceState(null, '', location.pathname + location.search);
-  scrollTo({ top: 0, behavior: 'instant' });
-}
 const toggle = document.querySelector('[data-theme-toggle]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
