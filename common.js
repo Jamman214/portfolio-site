@@ -1,4 +1,4 @@
-// Theme toggle, the 3D avatar and its reactions, and the card tilt.
+// Theme toggle, the 3D avatar and its reactions.
 const root = document.documentElement;
 const toggle = document.querySelector('[data-theme-toggle]');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,21 +45,6 @@ function wire() {
   document.querySelectorAll('[data-wave]').forEach((n) => {
     n.addEventListener('pointerenter', () => avatar.wave());
     n.addEventListener('focus', () => avatar.wave());
-  });
-}
-
-// Cards lean toward the pointer; each page decides how --rx/--ry are used in CSS.
-if (!calm) {
-  document.querySelectorAll('[data-tilt]').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 10}deg`);
-      card.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -10}deg`);
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-    });
   });
 }
 

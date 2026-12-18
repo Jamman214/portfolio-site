@@ -14,6 +14,6 @@ python3 -m http.server 8000
 ## Files
 
 - `index.html`: the page, with its styles inline
-- `common.js`: theme toggle (remembered per browser), card tilt, avatar wiring
+- `common.js`: theme toggle (remembered per browser), avatar wiring
 - `avatar.js`: the 3D figure, built with [three.js](https://threejs.org) (loaded from a CDN) from `skin.png`
 - `favicon.png`, `josh_turner_cv.pdf`: tab icon and the downloadable CV

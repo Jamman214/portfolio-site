@@ -84,9 +84,7 @@
   li::marker { content: '> '; color: var(--dim); font-family: var(--mono); }
 
   .cards { display: grid; gap: 1.25rem; }
-  .card { border: 1px solid var(--line); background: var(--panel); padding: 1.25rem 1.5rem 1.4rem;
-          transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, border-color .2s; }
-  @media (hover: hover) { .card:hover { border-color: var(--accent); } } /* a tap would leave it stuck green on phones */
+  .card { border: 1px solid var(--line); background: var(--panel); padding: 1.25rem 1.5rem 1.4rem; }
   .card header { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .35rem; }
   .card header a { font: .85rem var(--mono); }
   .card > p { color: var(--dim); margin: 0 0 .9rem; }
@@ -114,7 +112,7 @@
     .avatar { height: 10rem; }
     .row, .ls { grid-template-columns: 1fr; gap: .25rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .card, .toggle, .home { transition: none; } .home .sub { transition: opacity .5s ease, max-width 0s .5s; } .home.armed .sub, .home:hover .sub, .home:focus-visible .sub { transition: opacity .35s ease; } }
+  @media (prefers-reduced-motion: reduce) { .toggle, .home { transition: none; } .home .sub { transition: opacity .5s ease, max-width 0s .5s; } .home.armed .sub, .home:hover .sub, .home:focus-visible .sub { transition: opacity .35s ease; } }
 </style>
 </head>
 <body>
@@ -147,10 +145,10 @@
         <h3>Engineering Development Group intern</h3>
         <p class="org">MathWorks · <strong>graduate return offer</strong></p>
         <ul>
-          <li>Built a tool that lets teams run their existing tests against realistic network-storage latency and bandwidth, so remote-storage bugs show up before release.</li>
-          <li>An in-memory FUSE filesystem in C++ with configurable limits, hooked in through a MATLAB test plugin that quietly redirects temporary file I/O. No test changes needed.</li>
-          <li>Validated it by reproducing a known slow <code>git clone</code> on network storage.</li>
-          <li>Ran it end to end: requirements from downstream teams, design, build, handover. Presented to managers of 5 teams; 2 are discussing adoption.</li>
+          <li>Built a tool that lets teams test code under realistic network-storage latency and bandwidth, catching remote-storage bugs before release without changing any existing tests.</li>
+          <li>Implemented it as an in-memory FUSE filesystem in C++ with configurable latency and bandwidth limits, wired in through a MATLAB test plugin that transparently redirects temporary file I/O.</li>
+          <li>Validated it by reproducing known <code>git clone</code> slowness on network storage.</li>
+          <li>Owned the project end to end: gathered requirements from downstream teams, designed and built it, and handed it over. Presented to managers of 5 teams and began adoption discussions with 2.</li>
         </ul>
       </div>
     </div>
@@ -160,8 +158,8 @@
         <h3>Financial Planning &amp; Analysis intern</h3>
         <p class="org">IFS (Industrial and Financial Systems)</p>
         <ul>
-          <li>Built categorisation, translation and glossary systems in Power BI covering 5000+ transaction types across 25 countries, so any payment reads in plain English with the tax it relates to.</li>
-          <li>Cleared an 8-month payroll to general-ledger reconciliation backlog for 30+ international entities.</li>
+          <li>Built categorisation, translation and glossary systems in Power BI covering 5000+ transaction types across 25 countries, making each payment readable in English with an explanation of the tax or contribution it covers.</li>
+          <li>Cleared an 8-month payroll/general-ledger reconciliation backlog for 30+ international entities.</li>
         </ul>
       </div>
     </div>
@@ -170,33 +168,35 @@
   <section id="projects">
     <h2><span>~/</span>projects</h2>
     <div class="cards">
-      <article class="card" data-tilt>
-        <header><h3>D&amp;D combat manager with visual scripting</h3><a href="#">demo ↗</a><!-- TODO: demo link --></header>
-        <p>A Flutter app where players build their own combat abilities from blocks instead of code.</p>
+      <article class="card">
+        <header><h3>D&amp;D combat manager with visual scripting</h3><a href="https://youtu.be/4VV17HH7khg">demo ↗</a></header>
+        <p>A Flutter app where users build custom combat abilities in a visual programming language backed by a DSL.</p>
         <ul>
-          <li>Typed DSL, stored directly as an AST. Its checker handles generics, kinds and function variance, so a broken ability is rejected before it runs.</li>
-          <li>Block editor (12 blocks so far) that compiles to the AST; each new block is a self-contained definition.</li>
-          <li>Combat modelled as events whose handlers can change dice rolls mid-resolution, with immutable environments keeping nested dispatches safe. 346 tests.</li>
+          <li>Designed a typed DSL, represented directly as an AST, with a static type checker (generics, kinds, function variance) that rejects invalid abilities before they run, plus an asynchronous interpreter that executes them.</li>
+          <li>Built an extensible block-based editor (12 blocks so far) that compiles to the AST, so abilities can be composed without writing code; new blocks plug in as self-contained definitions.</li>
+          <li>Modelled D&amp;D combat as an event system where handlers can modify values such as dice rolls mid-resolution, with immutable environments so nested dispatches stay safe.</li>
+          <li>346 automated tests across the type engine, type checker, pipeline, environment, event handlers and VPL AST.</li>
         </ul>
         <p class="stack"><b>stack:</b> flutter, dart</p>
       </article>
-      <article class="card" data-tilt>
-        <header><h3>IoT oven controller</h3><a href="#">source ↗</a><!-- TODO: repo link --></header>
-        <p>Remote monitoring and presets for an AGA oven, running on a Raspberry Pi.</p>
+      <article class="card">
+        <header><h3>IoT oven control system</h3><a href="https://github.com/Jamman214/oven-manager">source ↗</a></header>
+        <p>Full-stack IoT system to remotely monitor and control an AGA oven via presets.</p>
         <ul>
-          <li>React/TypeScript front end and a Flask API over SQLite; a Python process drives temperature through GPIO and syncs via the shared database.</li>
-          <li>Dockerised behind Nginx, reachable remotely over PiVPN.</li>
+          <li>React/TypeScript front end and a Flask API managing oven state in SQLite, with a Python script controlling temperature via GPIO and syncing asynchronously through the shared database.</li>
+          <li>Containerised with Docker on a Raspberry Pi behind an Nginx reverse proxy, with PiVPN for secure remote access.</li>
         </ul>
-        <p class="stack"><b>stack:</b> react, typescript, flask, sqlite, docker, nginx</p>
+        <p class="stack"><b>stack:</b> react, typescript, python, flask, sqlite, docker, nginx</p>
       </article>
-      <article class="card" data-tilt>
-        <header><h3>CharacterCompass <span class="badge">hackathon winner</span></h3><a href="#">devpost ↗</a><!-- TODO: devpost link --></header>
-        <p>Warwick Hackathon 2025, Incident.io "Adaptable Agents" track. Builds character profiles from a story and lets you chat to them.</p>
+      <article class="card">
+        <header><h3>CharacterCompass <span class="badge">track winner</span></h3><a href="https://devpost.com/software/charactercompass">devpost ↗</a></header>
+        <p>Warwick Hackathon 2025, winner of the Incident.io "Adaptable Agents" track. An AI character profile builder.</p>
         <ul>
-          <li>FastAPI + LangChain RAG pipeline (FAISS, GPT-4o) producing schema-validated profiles grounded only in retrieved passages.</li>
-          <li>Story chunks are hash-diffed, so an edit re-embeds only what changed and regenerates only the affected characters.</li>
+          <li>Built a FastAPI/LangChain RAG pipeline (FAISS, GPT-4o) that identifies a story's characters and generates schema-validated profiles in SQLite, grounded only in retrieved story passages.</li>
+          <li>Hash-diffed story chunks so edits re-embed only what changed and regenerate only the affected characters' profiles.</li>
+          <li>Built the Flutter/Dart web client: tabbed profile viewer and in-character chat, with a refresh action that triggers the update pipeline.</li>
         </ul>
-        <p class="stack"><b>stack:</b> python, fastapi, langchain, flutter</p>
+        <p class="stack"><b>stack:</b> python, fastapi, langchain, faiss, sqlite, flutter, dart</p>
       </article>
     </div>
   </section>
@@ -209,7 +209,7 @@
     </div>
     <div class="row">
       <div class="when">2021 – 2023</div>
-      <div><h3>A-Levels, Royal Grammar School High Wycombe</h3><p class="org">A*A*AAA: Maths, Further Maths, Physics, Computer Science, EPQ.</p></div>
+      <div><h3>A-Levels, Royal Grammar School High Wycombe</h3><p class="org">A*A*AAA: Maths, Physics, Computer Science, Further Maths, EPQ.</p></div>
     </div>
   </section>
 
