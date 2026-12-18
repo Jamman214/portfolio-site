@@ -66,7 +66,7 @@ export function mountAvatar(el, src) {
   const lLeg = part([2, 12, 0], [0, -6, 0], [16, 48], [0, 48], [4, 12, 4], 0.25);
 
   let yaw = -0.4, pitch = 0, lastInput = -1e9; // targets, start in a 3/4 view
-  let hopAt = -1, spin = false, waveAt = -1;
+  let hopAt = -1, spin = false, waveAt = -1, from = null; // from: head and body angles at take-off
   const clock = new THREE.Clock();
   const clamp = (x, a) => Math.max(-a, Math.min(a, x));
   const ease = (p) => p * p * (3 - 2 * p);
@@ -89,20 +89,31 @@ export function mountAvatar(el, src) {
     // nobody pointing at anything (e.g. touch screens): glance around slowly
     if (!calm && t - lastInput > 5) { yaw = Math.sin(t * 0.35) * 0.7; pitch = Math.sin(t * 0.23) * 0.15; }
     const k = Math.min(1, dt * 7);
-    head.rotation.y += (yaw * 0.65 - head.rotation.y) * k;
-    head.rotation.x += (pitch - head.rotation.x) * k;
-    let rootYaw = yaw * 0.35, y = 0, tuck = 0;
-
+    let y = 0, tuck = 0, spinning = false, spinP = 0, headP = 0;
     if (hopAt >= 0) {
       const p = (t - hopAt) / (spin ? 0.65 : 0.55); // the click spin gets a little longer than a plain hop
       if (p >= 1) { hopAt = -1; if (spin) root.rotation.y -= Math.PI * 2; spin = false; }
       else {
         y = 4 * p * (1 - p) * (spin ? 6 : 5); // parabola, so it falls like it has weight
         tuck = Math.sin(Math.PI * p) * 0.5;
-        if (spin) rootYaw += ease(p) * Math.PI * 2;
+        if (spin) {
+          spinning = true;
+          spinP = ease(p);
+          headP = ease(Math.max(0, (p - 0.3) / 0.7)); // head rides along with the body, then eases round to the target from 30% to landing
+        }
       }
     }
-    root.rotation.y += (rootYaw - root.rotation.y) * (hopAt >= 0 && spin ? 1 : k);
+    if (spinning) {
+      // from the take-off angles to the target across the whole spin; the body's turn rides the spin's curve
+      // so it never runs backwards against it
+      head.rotation.y = from.hy + (yaw * 0.65 - from.hy) * headP;
+      head.rotation.x = from.hx + (pitch - from.hx) * headP;
+      root.rotation.y = from.ry + (yaw * 0.35 - from.ry + Math.PI * 2) * spinP;
+    } else {
+      head.rotation.y += (yaw * 0.65 - head.rotation.y) * k;
+      head.rotation.x += (pitch - head.rotation.x) * k;
+      root.rotation.y += (yaw * 0.35 - root.rotation.y) * k;
+    }
     root.position.y = y;
 
     const sway = calm ? 0 : Math.sin(t * 1.6) * 0.05;
@@ -138,6 +149,7 @@ export function mountAvatar(el, src) {
     hop(withSpin = false, asked = false) {
       if ((calm && !asked) || hopAt >= 0) return;
       hopAt = clock.elapsedTime;
+      from = { hy: head.rotation.y, hx: head.rotation.x, ry: root.rotation.y };
       spin = withSpin && !calm;
     },
     wave() { if (!calm && waveAt < 0) waveAt = clock.elapsedTime; },

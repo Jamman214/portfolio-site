@@ -19,26 +19,33 @@ if (host) {
     .catch((e) => { host.hidden = true; console.warn('avatar disabled:', e); });
 }
 
-let fadeTimer = 0;
-toggle.addEventListener('click', () => {
-  if (!calm) {
-    root.classList.add('theme-fade');
-    clearTimeout(fadeTimer);
-    fadeTimer = setTimeout(() => root.classList.remove('theme-fade'), 500);
-  }
+function swapTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('theme', root.dataset.theme);
   showTheme();
+}
+toggle.addEventListener('click', () => {
+  // cross-fade a snapshot of the page, not per-element colour transitions: in Safari nested text
+  // chases its parent's fading colour, lags behind and then snaps. No support: instant switch.
+  if (!calm && document.startViewTransition) document.startViewTransition(swapTheme);
+  else swapTheme();
   avatar?.hop();
 });
 
 function wire() {
-  // touch screens: he looks wherever you tap
-  addEventListener('pointerdown', (e) => avatar.lookAt(e.clientX, e.clientY), { passive: true });
+  // touch screens: he looks wherever you tap; a tap on something that makes him jump is looked at on click,
+  // once the jump has started, so the head turns during it
+  let tap = null;
+  addEventListener('pointerdown', (e) => {
+    tap = e.pointerType !== 'mouse' && e.target.closest('[data-avatar], [data-poke], [data-theme-toggle]') ? e : null;
+    if (!tap) avatar.lookAt(e.clientX, e.clientY);
+  }, { passive: true });
+  addEventListener('click', () => { if (tap) avatar.lookAt(tap.clientX, tap.clientY); tap = null; }); // runs after the hop handlers
   document.querySelector('[data-poke]')?.addEventListener('click', () => avatar.hop(true, true));
-  addEventListener('pointermove', (e) => avatar.lookAt(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') avatar.lookAt(e.clientX, e.clientY); }, { passive: true }); // a finger wobbling mid-tap would look early
   // keyboard users: the figure looks at whatever has focus
   document.addEventListener('focusin', (e) => {
+    if (!e.target.matches(':focus-visible')) return; // a tap or click focuses too; the pointer handlers cover those
     const r = e.target.getBoundingClientRect();
     avatar.lookAt(r.left + r.width / 2, r.top + r.height / 2);
   });
